@@ -99,14 +99,6 @@ async function updateVersion() {
 					@change="update('includeVerseNumbers', ($event.target as HTMLInputElement).checked)"
 				/>
 			</label>
-			<label>
-				<span>Bold reference (md)</span>
-				<input
-					type="checkbox"
-					:checked="modelValue.boldReference"
-					@change="update('boldReference', ($event.target as HTMLInputElement).checked)"
-				/>
-			</label>
 			<label :class="{ 'export-disabled': !modelValue.includeVerseNumbers }">
 				<span>Superscript numbers</span>
 				<input
@@ -114,6 +106,22 @@ async function updateVersion() {
 					:checked="modelValue.superscriptNumbers"
 					:disabled="!modelValue.includeVerseNumbers"
 					@change="update('superscriptNumbers', ($event.target as HTMLInputElement).checked)"
+				/>
+			</label>
+			<label>
+				<span>Link reference (md)</span>
+				<input
+					type="checkbox"
+					:checked="modelValue.linkReference"
+					@change="update('linkReference', ($event.target as HTMLInputElement).checked)"
+				/>
+			</label>
+			<label>
+				<span>Bold reference (md)</span>
+				<input
+					type="checkbox"
+					:checked="modelValue.boldReference"
+					@change="update('boldReference', ($event.target as HTMLInputElement).checked)"
 				/>
 			</label>
 		</fieldset>

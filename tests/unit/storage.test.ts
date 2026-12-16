@@ -68,7 +68,7 @@ describe('small defensive local persistence', () => {
 	beforeEach(() => localStorage.clear())
 	it('uses readable defaults on first launch or corrupt preferences', () => {
 		expect(readSettings()).toEqual(defaults)
-		expect(readSettings()).toMatchObject({ includeVerseNumbers: true, superscriptNumbers: true, boldReference: false })
+		expect(readSettings()).toMatchObject({ includeVerseNumbers: true, superscriptNumbers: true, boldReference: false, linkReference: false })
 		localStorage.setItem('bible-settings', 'not json')
 		expect(readSettings()).toEqual(defaults)
 		writeJson('bible-settings', {
@@ -98,7 +98,7 @@ describe('small defensive local persistence', () => {
 		writeJson('bible-settings', { spacing })
 		expect(readSettings().spacing).toBe(spacing)
 	})
-	it.each(['includeVerseNumbers', 'boldReference', 'superscriptNumbers'] as const)('validates and persists %s as a boolean', (key) => {
+	it.each(['includeVerseNumbers', 'boldReference', 'superscriptNumbers', 'linkReference'] as const)('validates and persists %s as a boolean', (key) => {
 		for (const value of [true, false]) {
 			writeJson('bible-settings', { [key]: value })
 			expect(readSettings()[key]).toBe(value)

@@ -95,7 +95,7 @@ describe('plain-text Scripture copying', () => {
 describe('Copy and Share formatting', () => {
 	const formats = [true, false].flatMap((includeVerseNumbers) =>
 		[true, false].flatMap((boldReference) =>
-			[true, false].map((superscriptNumbers) => ({ includeVerseNumbers, boldReference, superscriptNumbers })),
+			[true, false].map((superscriptNumbers) => ({ ...defaults, includeVerseNumbers, boldReference, superscriptNumbers })),
 		),
 	)
 	it.each(formats)('formats skipped verses with %j', (format) => {
@@ -111,14 +111,21 @@ describe('Copy and Share formatting', () => {
 		if (!format.includeVerseNumbers) expect(text.slice(0, text.indexOf('John 3:'))).not.toMatch(/[0-9⁰¹²³⁴⁵⁶⁷⁸⁹]/)
 		expect(text).not.toMatch(/\n|God’s Love for the World/)
 	})
+	it.each([true, false])('links the full reference with bold set to %s', (boldReference) => {
+		const refs = parseReference('John3:16,18')!.verses
+		const url = 'https://bible.example/instant-bible/John/3/16,18'
+		const text = copyText(refs, [chapter], { ...defaults, boldReference, linkReference: true }, url)
+		const label = boldReference ? '**John 3:16, 18 BSB**' : 'John 3:16, 18 BSB'
+		expect(text.endsWith(` [${label}](${url})`)).toBe(true)
+	})
 	it.each([
 		'Genesis1:1', 'John3:16', 'Genesis1:26-28', 'Psalm23:1-6',
 		'John3:36-4:2', 'John21:25;Acts1:1-2', 'Psalm119:99-101',
 	])('preserves semantic prose and references for %s', (reference) => {
 		const refs = parseReference(reference)!.verses
 		const chapters = [...new Map(refs.map((r) => [`${r.book}.${r.chapter}`, book(r.book).chapters[r.chapter - 1]!])).values()]
-		const unnumbered = copyText(refs, chapters, { includeVerseNumbers: false, boldReference: false, superscriptNumbers: false })
-		const text = copyText(refs, chapters, { includeVerseNumbers: true, boldReference: true, superscriptNumbers: true })
+		const unnumbered = copyText(refs, chapters, { ...defaults, includeVerseNumbers: false, superscriptNumbers: false })
+		const text = copyText(refs, chapters, { ...defaults, boldReference: true })
 		const label = `${formatReferences(refs)} BSB`
 		const prose = text.slice(0, -` **${label}**`.length)
 		expect(prose.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+ /g, '')).toBe(unnumbered.slice(0, -` ${label}`.length))
@@ -138,6 +145,7 @@ describe('Copy and Share formatting', () => {
 			['Include verse numbers', 'includeVerseNumbers'],
 			['Bold reference (md)', 'boldReference'],
 			['Superscript numbers', 'superscriptNumbers'],
+			['Link reference (md)', 'linkReference'],
 		] as const) {
 			const checkbox = w.findAll('label').find((row) => row.text() === label)!.find('input')
 			await checkbox.setValue(!defaults[key])

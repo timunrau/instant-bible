@@ -201,7 +201,7 @@ function openNote(
 			?.focus({ preventScroll: true }),
 	)
 }
-async function selectionText() {
+async function selectionText(share: boolean) {
 	const refs = ordered(reader.selectionRefs())
 	const groups = [
 		...new Map(refs.map((r) => [`${r.book}.${r.chapter}`, r])).values(),
@@ -209,16 +209,16 @@ async function selectionText() {
 	const data = await Promise.all(
 		groups.map((r) => repository.chapter(r.book, r.chapter)),
 	)
-	return { text: copyText(refs, data, settings.value), refs }
+	const format = settings.value
+	const url = location.origin + passageUrl({ ...refs[0]!, verses: refs })
+	const text = copyText(refs, data, format, url)
+	return share && !format.linkReference ? `${text}\n${url}` : text
 }
 async function copy(share = false) {
 	copyError.value = ''
 	const returnFocus = document.activeElement?.closest('.selection-tray')
 	try {
-		const { text, refs } = await selectionText()
-		const url =
-			location.origin + passageUrl({ ...refs[0]!, verses: refs })
-		const payload = share ? `${text}\n${url}` : text
+		const payload = await selectionText(share)
 		let didShare = false
 		if (share && navigator.share) {
 			try {

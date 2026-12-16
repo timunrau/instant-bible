@@ -2,6 +2,7 @@ export const FORMAT = 2
 export interface CopyFormat {
 	includeVerseNumbers: boolean
 	boldReference: boolean
+	linkReference: boolean
 	superscriptNumbers: boolean
 }
 export interface VerseRef {

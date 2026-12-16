@@ -9,6 +9,9 @@ test('format preferences persist without moving the reader and retain disabled s
 	await expect(page.getByRole('checkbox', { name: 'Include verse numbers', exact: true })).toBeChecked()
 	await expect(page.getByRole('checkbox', { name: 'Bold reference (md)', exact: true })).not.toBeChecked()
 	await expect(page.getByRole('checkbox', { name: 'Superscript numbers', exact: true })).toBeChecked()
+	const linkReference = page.getByRole('checkbox', { name: 'Link reference (md)', exact: true })
+	await expect(linkReference).not.toBeChecked()
+	await linkReference.check()
 	await page.getByRole('checkbox', { name: 'Bold reference (md)', exact: true }).check()
 	await page.getByRole('checkbox', { name: 'Superscript numbers', exact: true }).uncheck()
 	await page.getByRole('checkbox', { name: 'Superscript numbers', exact: true }).check()
@@ -22,6 +25,7 @@ test('format preferences persist without moving the reader and retain disabled s
 	await page.getByRole('button', { name: 'Reader settings', exact: true }).click()
 	await expect(page.getByRole('checkbox', { name: 'Include verse numbers', exact: true })).not.toBeChecked()
 	await expect(page.getByRole('checkbox', { name: 'Bold reference (md)', exact: true })).toBeChecked()
+	await expect(linkReference).toBeChecked()
 	await expect(page.getByRole('checkbox', { name: 'Superscript numbers', exact: true })).toBeDisabled()
 	await expect(page.getByRole('checkbox', { name: 'Superscript numbers', exact: true })).toBeChecked()
 	await page.getByRole('checkbox', { name: 'Include verse numbers', exact: true }).check()
@@ -30,10 +34,14 @@ test('format preferences persist without moving the reader and retain disabled s
 })
 
 for (const action of ['Copy', 'keyboard', 'native share', 'unavailable share', 'failed share'] as const) {
-	for (const includeVerseNumbers of [true, false]) {
-		test(`${action} uses formatting with verse numbers ${includeVerseNumbers ? 'on' : 'off'}`, async ({ page }) => {
-			await page.addInitScript(({ action, includeVerseNumbers }) => {
-				localStorage.setItem('bible-settings', JSON.stringify({ includeVerseNumbers, boldReference: true, superscriptNumbers: true }))
+	for (const { includeVerseNumbers, linkReference } of [
+		{ includeVerseNumbers: true, linkReference: false },
+		{ includeVerseNumbers: false, linkReference: false },
+		{ includeVerseNumbers: true, linkReference: true },
+	]) {
+		test(`${action} uses formatting with verse numbers ${includeVerseNumbers ? 'on' : 'off'} and links ${linkReference ? 'on' : 'off'}`, async ({ page }) => {
+			await page.addInitScript(({ action, includeVerseNumbers, linkReference }) => {
+				localStorage.setItem('bible-settings', JSON.stringify({ includeVerseNumbers, boldReference: true, superscriptNumbers: true, linkReference }))
 				const state = window as unknown as { exported?: string; shared?: string }
 				Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text: string) => { state.exported = text } } })
 				Object.defineProperty(navigator, 'share', { configurable: true, value: action === 'unavailable share' ? undefined : async (data: ShareData) => {
@@ -41,7 +49,7 @@ for (const action of ['Copy', 'keyboard', 'native share', 'unavailable share', '
 					if (action === 'failed share') throw new DOMException('Share failed', 'NotAllowedError')
 					state.exported = data.text
 				} })
-			}, { action, includeVerseNumbers })
+			}, { action, includeVerseNumbers, linkReference })
 			await page.goto('/John/3/16')
 			await settled(page)
 			for (const verse of [18, 16]) await page.locator(`[data-verse="jhn.3.${verse}"]`).first().click()
@@ -54,14 +62,16 @@ for (const action of ['Copy', 'keyboard', 'native share', 'unavailable share', '
 				return { exported, shared }
 			})
 			expect(state.exported).toMatch(/^For God so loved/)
-			expect(state.exported).toContain(' **John 3:16, 18 BSB**')
+			const url = new URL('/John/3/16,18', page.url()).href
+			const label = '**John 3:16, 18 BSB**'
+			expect(state.exported).toContain(linkReference ? ` [${label}](${url})` : ` ${label}`)
 			expect(state.exported.includes('¹⁸ Whoever believes')).toBe(includeVerseNumbers)
 			expect(state.exported).not.toContain('18 Whoever believes')
-			if (action.includes('share')) {
+			if (action.includes('share') && !linkReference) {
 				expect(state.exported.split('\n')).toHaveLength(2)
-				expect(state.exported.split('\n')[1]).toBe(new URL('/John/3/16,18', page.url()).href)
-				if (action === 'failed share') expect(state.exported).toBe(state.shared)
+				expect(state.exported.split('\n')[1]).toBe(url)
 			} else expect(state.exported).not.toContain('\n')
+			if (action === 'failed share') expect(state.exported).toBe(state.shared)
 		})
 	}
 }

@@ -7,8 +7,10 @@ export function copyText(
 	format: CopyFormat = {
 		includeVerseNumbers: true,
 		boldReference: false,
+		linkReference: false,
 		superscriptNumbers: true,
 	},
+	passageLink?: string,
 ): string {
 	const selection = ordered(refs)
 	const ids = new Set(selection.map(verseId))
@@ -37,5 +39,7 @@ export function copyText(
 	}
 
 	const reference = `${formatReferences(selection)} BSB`
-	return `${parts.join(' ').replace(/\s+/g, ' ')} ${format.boldReference ? `**${reference}**` : reference}`
+	const label = format.boldReference ? `**${reference}**` : reference
+	const citation = format.linkReference && passageLink ? `[${label}](${passageLink})` : label
+	return `${parts.join(' ').replace(/\s+/g, ' ')} ${citation}`
 }

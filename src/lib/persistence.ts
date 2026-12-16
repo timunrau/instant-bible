@@ -13,6 +13,7 @@ export const defaults: Settings = {
 	theme: 'auto',
 	includeVerseNumbers: true,
 	boldReference: false,
+	linkReference: false,
 	superscriptNumbers: true,
 }
 export function readJson(key: string): unknown {
@@ -36,6 +37,8 @@ export function readSettings(): Settings {
 			? value.includeVerseNumbers : defaults.includeVerseNumbers,
 		boldReference: typeof value?.boldReference === 'boolean'
 			? value.boldReference : defaults.boldReference,
+		linkReference: typeof value?.linkReference === 'boolean'
+			? value.linkReference : defaults.linkReference,
 		superscriptNumbers: typeof value?.superscriptNumbers === 'boolean'
 			? value.superscriptNumbers : defaults.superscriptNumbers,
 		font: value?.font === 'sans' ? 'sans' : 'serif',
