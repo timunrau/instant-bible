@@ -1,3 +1,9 @@
+## [1.6.0](https://github.com/timunrau/instant-bible/compare/v1.5.0...v1.6.0) (2026-12-16)
+
+### Features
+
+* add Markdown links to copied and shared references ([c0c44c4](https://github.com/timunrau/instant-bible/commit/c0c44c4791d661c526dcecc5c7e8c133fb560d3f))
+
 ## [1.5.0](https://github.com/timunrau/instant-bible/compare/v1.4.0...v1.5.0) (2026-11-18)
 
 ### Features
